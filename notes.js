@@ -99,8 +99,8 @@ const stages = [
           {
             "id": "medusa-help",
             "title": "Medusa — built-in help",
-            "code": "medusa -h",
-            "description": "Displays installed-version help. Medusa is a modular parallel login-audit tool. SSH, FTP and HTTP modules correspond to different authentication protocols. Configuration includes service selection, account inputs and concurrency; simultaneous attempts can trigger account lockouts and overload services."
+            "code": "man medusa",
+            "description": "Consult the installed manual. Unlike Hydra, Medusa uses -h for a hostname, not help. -V (uppercase) displays the version; -v expects an argument. Medusa is a modular parallel login-audit tool. SSH, FTP and HTTP modules correspond to different authentication protocols. Configuration includes service selection, account inputs and concurrency; simultaneous attempts can trigger account lockouts and overload services."
           },
           {
             "id": "hydra-medusa-compare",
@@ -123,6 +123,30 @@ const stages = [
     ],
     "commands": [
       {
+        "id": "local-ip-address",
+        "title": "Inspect network interfaces and addresses",
+        "code": "ip a",
+        "description": "a is shorthand for address. Shows IPv4/IPv6 addresses, prefix lengths, interface flags and link state. lo is loopback; a tunnel interface such as tun0 can represent a VPN; a bridge interface can connect virtual network segments."
+      },
+      {
+        "id": "local-ip-brief",
+        "title": "Display a compact interface summary",
+        "code": "ip -br a",
+        "description": "-br selects brief output; a selects addresses. Useful for reading interface names, states and addresses. UNKNOWN does not necessarily mean a tunnel or loopback interface is unusable."
+      },
+      {
+        "id": "local-netstat-fallback",
+        "title": "List local listening sockets without ss",
+        "code": "netstat -tuln",
+        "description": "-t TCP, -u UDP, -l listening sockets, -n numeric output. Use on systems without ss. Include the leading hyphen before options."
+      },
+      {
+        "id": "local-nmap-check",
+        "title": "Check services on your own loopback interface",
+        "code": "nmap localhost",
+        "description": "Scans the default set of common TCP ports on the local host. The resolved address may be IPv4 or IPv6. Compare the result with local socket listings; an open port does not prove a specific service version."
+      },
+      {
         "id": "local-netstat-listen",
         "title": "Inspect listening TCP services (legacy)",
         "code": "netstat -tulpn | grep LISTEN",
@@ -132,7 +156,7 @@ const stages = [
         "id": "local-ss-listen",
         "title": "List local TCP and UDP sockets",
         "code": "ss -tuln",
-        "description": "-t TCP, -u UDP, -l listening/unconnected sockets, -n numeric output. A modern alternative to netstat; TCP listeners appear as LISTEN, while UDP often appears as UNCONN."
+        "description": "-t TCP, -u UDP, -l listening/unconnected sockets, -n numeric output. A modern alternative to netstat; TCP listeners appear as LISTEN, while UDP often appears as UNCONN. If ss is unavailable, netstat -tuln is a useful fallback."
       },
       {
         "id": "local-ss-processes",
@@ -144,7 +168,7 @@ const stages = [
         "id": "listen-addresses",
         "title": "Interpret listening addresses",
         "code": "127.0.0.1 / ::1 / 0.0.0.0 / [::]",
-        "description": "127.0.0.1 and ::1 are IPv4 and IPv6 loopback addresses. 0.0.0.0 listens on all IPv4 interfaces; [::] is the IPv6 wildcard and may also accept IPv4 depending on socket configuration. A specific address binds to that interface address. Firewall, NAT and WSL networking can affect actual reachability."
+        "description": "127.0.0.1 and ::1 are IPv4 and IPv6 loopback addresses. 0.0.0.0 listens on all IPv4 interfaces; [::] (also displayed as :::PORT) is the IPv6 wildcard and may also accept IPv4 depending on socket configuration. localhost refers to the current host or network namespace, not necessarily your physical workstation. 127.0.0.0.1 is invalid IPv4 syntax; use 127.0.0.1. A specific address binds to that interface address. Firewall, NAT and WSL networking can affect actual reachability."
       }
     ]
   },
@@ -161,8 +185,20 @@ const stages = [
       {
         "id": "ssh-client",
         "title": "Connect to an authorized SSH service",
-        "code": "ssh <user>@<host>",
-        "description": "<user> is an account you are authorized to use; <host> is your server hostname or IP address. SSH normally uses TCP port 22; -p selects a non-default port. Verify the server host key before accepting it."
+        "code": "ssh -p <port> <user>@<host>",
+        "description": "<user> is an account you are authorized to use; <host> is your server hostname or IP address. SSH normally uses TCP port 22; -p selects a non-default port. Omit -p when using the default port. A connection to the wrong port may time out or be refused. Verify the server host key before accepting it."
+      },
+      {
+        "id": "ssh-host-key",
+        "title": "Understand SSH host identity warnings",
+        "code": "ssh-keygen -F <host>",
+        "description": "-F searches known_hosts for the specified host. For a non-default port, use the known_hosts format [host]:port. Verify a new or changed host fingerprint with a trusted source; do not blindly accept unexpected keys."
+      },
+      {
+        "id": "ftp-help",
+        "title": "Consult FTP client help",
+        "code": "man ftp",
+        "description": "Client options vary. The observed client rejects ftp -h and advertises ftp -? instead. Inside an FTP session, help lists supported interactive commands."
       },
       {
         "id": "ftp-client",
@@ -216,10 +252,47 @@ const stages = [
           {
             "id": "ftp-reply-codes",
             "title": "Interpret FTP response codes",
-            "code": "220 / 230 / 331 / 150 / 226 / 530 / 550",
-            "description": "220 service ready; 230 logged in; 331 username accepted, password required; 150 transfer starting; 226 transfer completed; 530 not logged in; 550 requested file unavailable or access denied. Reply classes: 1xx preliminary, 2xx success, 3xx intermediate, 4xx temporary failure, 5xx permanent failure."
+            "code": "220 / 230 / 331 / 200 / 229 / 150 / 226 / 221 / 530 / 550",
+            "description": "220 service ready; 230 logged in; 331 password required (does not prove an account exists); 200 command successful; 229 extended passive mode; 150 transfer starting; 226 transfer completed; 221 control connection closing; 530 not logged in; 550 requested file unavailable or access denied. Reply classes: 1xx preliminary, 2xx success, 3xx intermediate, 4xx temporary failure, 5xx permanent failure."
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "shell-diagnostics",
+    "title": "Shell essentials and command diagnostics",
+    "purpose": "Recognize common command-line mistakes and distinguish shell commands from protocol clients.",
+    "commands": [
+      {
+        "id": "shell-ls",
+        "title": "List local files",
+        "code": "ls",
+        "description": "Lists files in the current shell directory. Use ls -l for details or ls -a to include hidden entries. A missing input file may simply be in a different directory."
+      },
+      {
+        "id": "shell-cat",
+        "title": "Read a local text file",
+        "code": "cat <file>",
+        "description": "Prints a readable file to standard output. Run in the shell, not at an FTP prompt; cat is not a standard FTP command."
+      },
+      {
+        "id": "curl-download",
+        "title": "Download an ordinary file from a trusted URL",
+        "code": "curl -s -O <trusted-file-url>",
+        "description": "-s suppresses progress and error messages; -O uses the remote filename. For diagnostics, -sS preserves error messages. Check that the download exists and contains the expected content."
+      },
+      {
+        "id": "shell-interrupt",
+        "title": "Interrupt a foreground command",
+        "code": "Ctrl+C",
+        "description": "The terminal normally sends SIGINT to the foreground process. Useful for interrupting a hanging command; this is a keyboard shortcut, not a command to type."
+      },
+      {
+        "id": "shell-error-notes",
+        "title": "Recognize common command errors",
+        "code": "command not found / No such file or directory / Failed to resolve hostname",
+        "description": "Command not found: check installation and PATH. No such file or directory: check filename and current directory. Failed to resolve hostname: check hostname spelling or IP address syntax. Distinguish tool errors from authentication failures."
       }
     ]
   },
