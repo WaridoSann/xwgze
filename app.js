@@ -11,7 +11,7 @@ const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({
 
 function pageHeader(title, includeReferences = true) {
   return `<nav aria-label="Workflow navigation">
-    ${includeReferences ? '<a href="#ressources">References</a>' : '<a href="#reconnaissance">Reconnaissance</a>'}
+    ${includeReferences ? '<a href="#ressources">References</a>' : '<a href="#reconnaissance">Workflow</a>'}
     <button type="button" data-search>Search</button>
   </nav>
   <h1>${escapeHTML(title)}</h1>`;
@@ -57,10 +57,10 @@ function renderGuidance(item) {
 
 function renderWorkflow() {
   main.className = "document workflow-page";
-  main.innerHTML = `${pageHeader("Reconnaissance Workflow")}
+  main.innerHTML = `${pageHeader("CPTS Cheatsheet")}
     <div class="stages">${stages.map(stage => renderDisclosure(stage, `
       ${renderGuidance(stage)}
-      ${renderCommands(stage.commands)}
+      ${stage.commands.length ? renderCommands(stage.commands) : ""}
       ${(stage.sections || []).map(section => renderDisclosure(section,
         renderGuidance(section) + renderCommands(section.commands), "subsection"
       )).join("")}
@@ -95,13 +95,13 @@ function navigate(moveFocus = false) {
   if (resource) {
     renderResources();
     target = entry && document.getElementById(`item-${entry}`);
-    document.title = "References · Reconnaissance Workflow";
+    document.title = "References · CPTS Cheatsheet";
   } else {
     if (!main.classList.contains("workflow-page")) renderWorkflow();
     const resolved = selected || workflowIndex[0];
     target = document.getElementById(`item-${resolved.id}`);
     if (fragment && location.hash !== resolved.href) history.replaceState(null, "", resolved.href);
-    document.title = "Reconnaissance Workflow";
+    document.title = "CPTS Cheatsheet";
   }
 
   if (target) {
