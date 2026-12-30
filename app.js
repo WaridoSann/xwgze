@@ -58,6 +58,9 @@ function renderGuidance(item) {
 function renderWorkflow() {
   main.className = "document workflow-page";
   main.innerHTML = `${pageHeader("CPTS Cheatsheet")}
+    <nav class="section-index" aria-label="Sections">${stages.map(stage =>
+      `<a href="#${stage.id}">${escapeHTML(stage.title)}</a>`
+    ).join("")}</nav>
     <div class="stages">${stages.map(stage => renderDisclosure(stage, `
       ${renderGuidance(stage)}
       ${stage.commands.length ? renderCommands(stage.commands) : ""}
